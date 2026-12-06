@@ -6,7 +6,7 @@ Implementasi sistem *Network Intrusion Detection System* (NIDS) berbasis **Suric
 
 ## Arsitektur & Topologi Sistem
 
-![Network Topology](screenshots/00-network-topology.jpg)
+![Network Topology](screenshots/00-network-topology.png)
 
 ### Alur Kerja Deteksi
 1. **Simulasi Serangan:** VM **Kali Linux** (`192.168.56.20`) mengirimkan lalu lintas pengintaian dan eksploitasi menuju target **Ubuntu Server** (`192.168.56.10`) melalui jaringan terisolasi *Host-Only* (`192.168.56.0/24`).
@@ -39,6 +39,8 @@ suricata-ids-telegram-lab/
 ├── .env.example             # Template konfigurasi token bot dan Chat ID Telegram
 ├── .gitignore               # Pengecualian file sensitif (.env) dan cache Python
 └── README.md                # Dokumentasi teknis proyek
+```
+
 ---
 
 ## Daftar Custom Signatures (`rules/local.rules`)
@@ -46,16 +48,16 @@ suricata-ids-telegram-lab/
 | SID | Nama Rule / Alert | Protokol & Port | Logika Deteksi |
 | :--- | :--- | :--- | :--- |
 | `1000001` | ICMP Ping Terdeteksi | `ICMP` (`any`) | Mendeteksi paket ICMP Echo Request (`itype:8`). |
-| `1000002` | Kemungkinan Nmap SYN Scan | `TCP` (`any`) | Mendeteksi $\ge 15$ paket TCP `SYN` dari sumber yang sama dalam 5 detik. |
-| `1000003` | Kemungkinan SSH Brute Force | `TCP` (`22`) | Mendeteksi $\ge 5$ percobaan koneksi TCP `SYN` ke port SSH dalam 10 detik. |
+| `1000002` | Kemungkinan Nmap SYN Scan | `TCP` (`any`) | Mendeteksi >= 15 paket TCP `SYN` dari sumber yang sama dalam 5 detik. |
+| `1000003` | Kemungkinan SSH Brute Force | `TCP` (`22`) | Mendeteksi >= 5 percobaan koneksi TCP `SYN` ke port SSH dalam 10 detik. |
 | `1000004` | Percobaan SQL Injection (UNION) | `HTTP` (`80`) | Mendeteksi kata kunci `UNION` (case-insensitive) pada `http.uri`. |
 | `1000005` | Percobaan SQL Injection Tautology (`1=1`) | `HTTP` (`80`) | Mendeteksi pola `1=1` pada `http.uri`. |
 | `1000006` | Percobaan XSS Payload (`<script>`) | `HTTP` (`80`) | Mendeteksi tag `<script>` mentah pada `http.uri` (Reflected XSS). |
-| `1000007` | Kemungkinan Brute Force Login DVWA | `HTTP` (`80`) | Mendeteksi $\ge 5$ permintaan ke `/vulnerabilities/brute/` dalam 10 detik. |
+| `1000007` | Kemungkinan Brute Force Login DVWA | `HTTP` (`80`) | Mendeteksi >= 5 permintaan ke `/vulnerabilities/brute/` dalam 10 detik. |
 | `1000008` | Percobaan XSS Encoded pada URL | `HTTP` (`80`) | Mendeteksi tag ter-encode `%3Cscript` pada `http.uri.raw`. |
 | `1000009` | Percobaan Stored XSS pada Request Body | `HTTP` (`80`) | Mendeteksi tag `<script` mentah pada `http.request_body` (metode POST). |
 | `1000011` | Percobaan Stored XSS Encoded pada POST Body | `HTTP` (`80`) | Mendeteksi tag ter-encode `%3Cscript` pada `http.request_body` dari browser. |
-| `1000013` | Percobaan SQL Injection Tautology (`'1'='1`) | `HTTP` (`80`) | Mendeteksi pola hex `|27|1|27|=|27|1` pada endpoint `/vulnerabilities/sqli/`. |
+| `1000013` | Percobaan SQL Injection Tautology (`'1'='1`) | `HTTP` (`80`) | Mendeteksi pola hex <code>&#124;27&#124;1&#124;27&#124;=&#124;27&#124;1</code> pada endpoint `/vulnerabilities/sqli/`. |
 
 ---
 
@@ -109,4 +111,4 @@ suricata-ids-telegram-lab/
    sudo systemctl daemon-reload
    sudo systemctl enable --now suricata-telegram
    sudo systemctl status suricata-telegram
-   ```s
+   ```
