@@ -1,0 +1,22 @@
+# 1. Deteksi ICMP Ping Sweep / Recon
+alert icmp any any -> $HOME_NET any (msg:"LAB-IDS: ICMP Ping Terdeteksi"; itype:8; sid:1000001; rev:1;)
+
+# 2. Deteksi Nmap SYN Scan
+alert tcp any any -> $HOME_NET any (msg:"LAB-IDS: Kemungkinan Nmap SYN Scan"; flags:S; threshold:type both, track by_src, count 15, seconds 5; sid:1000002; rev:1;)
+
+# 3. Deteksi SSH Brute Force (Hydra)
+alert tcp any any -> $HOME_NET 22 (msg:"LAB-IDS: Kemungkinan SSH Brute Force"; flags:S; threshold:type both, track by_src, count 5, seconds 10; sid:1000003; rev:1;)
+
+# 4. Deteksi SQL Injection pada DVWA (HTTP)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan SQL Injection (UNION)"; flow:established,to_server; http.uri; content:"UNION"; nocase; sid:1000004; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan SQL Injection Tautology (1=1)"; flow:established,to_server; http.uri; content:"1=1"; nocase; sid:1000005; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan SQL Injection Tautology ('1'='1)"; flow:established,to_server; http.uri; content:"/vulnerabilities/sqli/"; content:"|27|1|27|=|27|1"; nocase; sid:1000013; rev:1;)
+
+# 5. Deteksi Cross-Site Scripting (XSS) Reflected & Stored pada DVWA
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan XSS Payload (<script>)"; flow:established,to_server; http.uri; content:"<script>"; nocase; sid:1000006; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan XSS Encoded pada URL"; flow:established,to_server; http.uri.raw; content:"%3Cscript"; nocase; sid:1000008; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan Stored XSS pada Request Body"; flow:established,to_server; http.request_body; content:"<script"; nocase; sid:1000009; rev:1;)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Percobaan Stored XSS Encoded pada POST Body"; flow:established,to_server; http.request_body; content:"%3Cscript"; nocase; sid:1000011; rev:1;)
+
+# 6. Deteksi Brute Force Login pada DVWA (HTTP)
+alert http any any -> $HOME_NET 80 (msg:"LAB-IDS: Kemungkinan Brute Force Login DVWA"; flow:established,to_server; http.uri; content:"/vulnerabilities/brute/"; threshold:type both, track by_src, count 5, seconds 10; sid:1000007; rev:1;)
