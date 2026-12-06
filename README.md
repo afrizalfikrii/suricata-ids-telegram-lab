@@ -6,7 +6,7 @@ Implementasi sistem *Network Intrusion Detection System* (NIDS) berbasis **Suric
 
 ## Arsitektur & Topologi Sistem
 
-![Network Topology](screenshots/00-network-topology.png)
+![Network Topology](screenshots/00-network-topology.jpg)
 
 ### Alur Kerja Deteksi
 1. **Simulasi Serangan:** VM **Kali Linux** (`192.168.56.20`) mengirimkan lalu lintas pengintaian dan eksploitasi menuju target **Ubuntu Server** (`192.168.56.10`) melalui jaringan terisolasi *Host-Only* (`192.168.56.0/24`).
